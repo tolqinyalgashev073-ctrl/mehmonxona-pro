@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Markazi — Mehmonxona Pro</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-bold text-white">Super Admin Boshqaruv Markazi</h1>
+        <p class="text-xs text-slate-400">Mehmonxonalar, Adminlar qo'shish va Chiqarib yuborish</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/admin" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">Mehmonxona Paneliga o'tish →</a>
+        <a href="/api/logout" class="px-3.5 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-medium">Chiqish</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="toast" class="hidden fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg z-50"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Create Hotel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="font-semibold text-base text-white">1. Yangi mehmonxona yaratish</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="hName" placeholder="Nomi (Buxoro Inn)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="hCity" placeholder="Shahar" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="number" id="hOpen" placeholder="Boshlang'ich kassa" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button onclick="createHotel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Mehmonxona qo'shish</button>
+      </div>
+
+      <!-- Create Admin -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h2 class="font-semibold text-base text-white">2. Mehmonxonaga Admin qo'shish</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="aHotel" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm"></select>
+          <input type="text" id="aName" placeholder="Admin ismi (Ali)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="text" id="aUser" placeholder="Login (ali_admin)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+          <input type="password" id="aPass" placeholder="Parol (8+ belgi, harf va raqam)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button onclick="createAdmin()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">+ Admin qo'shish</button>
+      </div>
+    </div>
+
+    <!-- Hotels List -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <h2 class="font-semibold text-base text-white">Barcha mehmonxonalar (100% alohida)</h2>
+      <div id="hotelsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- Admins Management -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <h2 class="font-semibold text-base text-white">Adminlar ro'yxati (Chiqarib yuborish / O'chirish)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 border-b border-slate-800">
+            <tr><th class="py-2 px-3">Ism / Login</th><th class="py-2 px-3">Mehmonxona</th><th class="py-2 px-3">Holati</th><th class="py-2 px-3 text-right">Boshqaruv</th></tr>
+          </thead>
+          <tbody id="adminsBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Incoming Requests -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <h2 class="font-semibold text-base text-white">Mehmonxona ulash so'rovlari</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 border-b border-slate-800">
+            <tr><th class="py-2 px-3">Mehmonxona</th><th class="py-2 px-3">Shahar</th><th class="py-2 px-3">Rahbar</th><th class="py-2 px-3">Telefon</th><th class="py-2 px-3">Holat</th></tr>
+          </thead>
+          <tbody id="reqsBody" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const CSRF_TOKEN = {{ csrf_token | tojson }};
+    function showToast(msg, err = false) {
+      const t = document.getElementById('toast');
+      t.className = `fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg z-50 text-white ${err ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    async function loadOverview() {
+      const res = await fetch('/api/super/overview');
+      if (res.status === 401 || res.status === 403) return window.location.href = '/login';
+      const data = await res.json();
+
+      const sel = document.getElementById('aHotel');
+      sel.innerHTML = data.hotels.map(h => `<option value="${h.id}">${h.name} (${h.city || '-'})</option>`).join('');
+
+      document.getElementById('hotelsGrid').innerHTML = data.hotels.map(h => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white">${h.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-800">${h.rooms_count} xona</span>
+          </div>
+          <div class="text-xs text-slate-400">${h.city || '-'} • ${h.admins_count} admin</div>
+          <div class="text-xs text-emerald-400">Kirim: ${Number(h.total_kirim).toLocaleString()} so'm</div>
+          <button onclick="openHotel(${h.id})" class="w-full mt-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-medium">Kabinetiga kirish</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminsBody').innerHTML = data.admins.map(a => `
+        <tr>
+          <td class="py-2.5 px-3"><div class="font-semibold">${a.full_name}</div><div class="text-xs text-slate-400">@${a.username}</div></td>
+          <td class="py-2.5 px-3 text-xs">${a.hotel_name || 'Barcha mehmonxonalar'}</td>
+          <td class="py-2.5 px-3">${a.is_active ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-xs">Faol</span>' : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 text-xs">Chiqarilgan</span>'}</td>
+          <td class="py-2.5 px-3 text-right space-x-1">
+            ${a.role === 'super_admin' ? '<span class="text-xs text-slate-500">Super Admin</span>' : (
+              (a.is_active
+                ? `<button onclick="manageAdmin(${a.id}, 'kick')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-xs">Chiqarib yuborish</button>`
+                : `<button onclick="manageAdmin(${a.id}, 'activate')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-xs">Tiklash</button>`) +
+              ` <button onclick="manageAdmin(${a.id}, 'delete')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-xs">O'chirish</button>`
+            )}
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('reqsBody').innerHTML = data.requests.length
+        ? data.requests.map(r => `<tr><td class="py-2 px-3">${r.hotel_name}</td><td class="py-2 px-3">${r.city}</td><td class="py-2 px-3">${r.owner_name}</td><td class="py-2 px-3">${r.phone}</td><td class="py-2 px-3 text-xs">${r.status}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="py-4 text-center text-slate-500 text-xs">So\'rovlar yo\'q</td></tr>';
+    }
+
+    async function createHotel() {
+      const res = await fetch('/api/super/hotels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        body: JSON.stringify({
+          name: document.getElementById('hName').value.trim(),
+          city: document.getElementById('hCity').value.trim(),
+          opening_balance: Number(document.getElementById('hOpen').value || 0)
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error, true);
+      document.getElementById('hName').value = '';
+      document.getElementById('hCity').value = '';
+      document.getElementById('hOpen').value = '';
+      showToast("Mehmonxona qo'shildi!");
+      loadOverview();
+    }
+
+    async function createAdmin() {
+      const res = await fetch('/api/super/admins', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        body: JSON.stringify({
+          hotel_id: Number(document.getElementById('aHotel').value),
+          full_name: document.getElementById('aName').value.trim(),
+          username: document.getElementById('aUser').value.trim(),
+          password: document.getElementById('aPass').value
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error, true);
+      document.getElementById('aName').value = '';
+      document.getElementById('aUser').value = '';
+      document.getElementById('aPass').value = '';
+      showToast(d.message || "Admin qo'shildi!");
+      loadOverview();
+    }
+
+    async function manageAdmin(id, action) {
+      const res = await fetch('/api/super/admins/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        body: JSON.stringify({ action })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.error, true);
+      showToast(d.message);
+      loadOverview();
+    }
+
+    async function openHotel(hid) {
+      await fetch('/api/super/switch-hotel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        body: JSON.stringify({ hotel_id: hid })
+      });
+      window.location.href = '/admin';
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>

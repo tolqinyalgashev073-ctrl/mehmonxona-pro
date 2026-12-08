@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="uz" class="">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehmonxona Pro — Avtomatlashtirilgan Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @media (max-width: 1023px) {
+      .sidebar-closed { transform: translateX(-100%); }
+      .sidebar-open { transform: translateX(0); }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+  <div class="min-h-screen flex">
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 transition-transform duration-200 sidebar-closed lg:translate-x-0 shrink-0">
+      <div class="p-5 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-tight text-white leading-none">Mehmonxona Pro</h1>
+            <p class="text-[11px] text-slate-400 mt-1">Avtomatlashtirilgan tizim</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Yopish">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-xs">
+        <a id="navSuperBtn" href="/super-admin" class="hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-amber-300 hover:bg-slate-800 transition-all">
+          <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i><span>Super Admin Markazi</span>
+        </a>
+
+        <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Moliya va Asosiy</div>
+        <button data-nav="dashboard" onclick="switchView('dashboard')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Boshqaruv paneli</span></button>
+        <button data-nav="kirimlar" onclick="switchView('kirimlar')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="bed-double" class="w-4 h-4"></i><span>Xonalar va Kirimlar</span></button>
+        <button data-nav="chiqimlar" onclick="switchView('chiqimlar')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="receipt" class="w-4 h-4"></i><span>Chiqimlar</span></button>
+        <button data-nav="debitor" onclick="switchView('debitor')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="alert-circle" class="w-4 h-4"></i><span>Qarzdorlik (Debitor)</span></button>
+        <button data-nav="cashbox" onclick="openModule('cashbox')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="landmark" class="w-4 h-4"></i><span>Kassa va Bank</span></button>
+        <button data-nav="hisobotlar" onclick="switchView('hisobotlar')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="pie-chart" class="w-4 h-4"></i><span>Moliya va Excel</span></button>
+
+        <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Mehmonlar va Bron</div>
+        <button data-nav="bookings" onclick="openModule('bookings')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="calendar-check" class="w-4 h-4"></i><span>Bron qilish (Booking)</span></button>
+        <button data-nav="guests" onclick="openModule('guests')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="users" class="w-4 h-4"></i><span>Mehmonlar bazasi (CRM)</span></button>
+        <button data-nav="checkin" onclick="openModule('checkin')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="log-in" class="w-4 h-4"></i><span>Check-in / Check-out</span></button>
+        <button data-nav="emehmon" onclick="openModule('emehmon')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="globe" class="w-4 h-4"></i><span>E-Mehmon Hisobi</span></button>
+
+        <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Xona va Xizmatlar</div>
+        <button data-nav="roomcatalog" onclick="switchView('roomcatalog')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="door-open" class="w-4 h-4"></i><span>Xonalar fondi</span></button>
+        <button data-nav="housekeeping" onclick="switchView('housekeeping')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Tozalash (Housekeeping)</span></button>
+        <button data-nav="services" onclick="openModule('services')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="coffee" class="w-4 h-4"></i><span>Mini-bar va Xizmatlar</span></button>
+        <button data-nav="inventory" onclick="openModule('inventory')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="package" class="w-4 h-4"></i><span>Ombor va Inventar</span></button>
+        <button data-nav="maintenance" onclick="openModule('maintenance')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="wrench" class="w-4 h-4"></i><span>Ta'mirlash va Texnika</span></button>
+
+        <div class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Xodimlar va Tizim</div>
+        <button data-nav="staff" onclick="openModule('staff')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="badge-check" class="w-4 h-4"></i><span>Xodimlar va Ish haqi</span></button>
+        <button data-nav="shifts" onclick="openModule('shifts')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="clock" class="w-4 h-4"></i><span>Smenalar jadvali</span></button>
+        <button data-nav="tasks" onclick="openModule('tasks')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="check-square" class="w-4 h-4"></i><span>Vazifalar (Tasks)</span></button>
+        <button data-nav="partners" onclick="openModule('partners')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="handshake" class="w-4 h-4"></i><span>Hamkorlar va Agentliklar</span></button>
+        <button data-nav="documents" onclick="openModule('documents')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="file-text" class="w-4 h-4"></i><span>Hujjatlar va Kvitansiya</span></button>
+        <button data-nav="security" onclick="switchView('security')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="shield-alert" class="w-4 h-4"></i><span>Xavfsizlik va Audit</span></button>
+        <button data-nav="sozlamalar" onclick="switchView('sozlamalar')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium transition-all"><i data-lucide="settings" class="w-4 h-4"></i><span>Sozlamalar</span></button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-2 py-1.5 rounded-xl bg-slate-800/50">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-xs font-bold text-white" id="adminAvatar">A</div>
+            <div class="min-w-0">
+              <div id="adminNameDisplay" class="text-xs font-semibold text-white truncate">Bosh Admin</div>
+              <div id="adminRoleDisplay" class="text-[10px] text-slate-400 truncate">Super Admin</div>
+            </div>
+          </div>
+          <button onclick="logoutUser()" class="text-[11px] px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-600 text-white" title="Chiqish">Chiqish</button>
+        </div>
+        <div class="rounded-xl bg-slate-800/80 p-3 border border-slate-700/60">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Kassa qoldig'i</span>
+            <span class="inline-flex items-center gap-1 text-emerald-400 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Jonli
+            </span>
+          </div>
+          <div id="sidebarCash" class="text-base font-bold text-white mt-1 tabular-nums">0 so'm</div>
+        </div>
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-medium text-slate-300 transition-colors">
+          <span class="flex items-center gap-2">
+            <i data-lucide="moon" class="w-4 h-4 text-amber-400"></i>
+            <span id="themeLabel">Tungi rejim</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">Tema</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menyu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">Boshqaruv paneli</h2>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="activeHotelBadge" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 truncate">Asosiy Mehmonxona</span>
+                <span class="text-slate-300 dark:text-slate-600">•</span>
+                <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block"></p>
+                <select id="superHotelSwitcher" onchange="switchActiveHotel(this.value)" class="hidden text-xs px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openKirimModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm shadow-emerald-600/20 transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Kirim qo'shish</span>
+              <span class="sm:hidden">Kirim</span>
+            </button>
+            <button onclick="openChiqimModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium shadow-sm transition-all">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Chiqim qo'shish</span>
+              <span class="sm:hidden">Chiqim</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+
+        <!-- VIEW 0: SUPER ADMIN CENTER -->
+        <section id="view-super" class="view-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Create Hotel -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 class="font-semibold text-base flex items-center gap-2">
+                <i data-lucide="building" class="w-4 h-4 text-emerald-500"></i> Yangi mehmonxona qo'shish
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="shName" placeholder="Nomi (Registon Inn)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="text" id="shCity" placeholder="Shahar (Samarqand)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="number" id="shOpen" placeholder="Boshlang'ich kassa" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <button onclick="superCreateHotel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Mehmonxona yaratish</button>
+            </div>
+
+            <!-- Create Hotel Admin -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 class="font-semibold text-base flex items-center gap-2">
+                <i data-lucide="user-plus" class="w-4 h-4 text-indigo-500"></i> Mehmonxonaga Admin biriktirish
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="saHotelId" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+                <input type="text" id="saName" placeholder="Admin ismi (Ali)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="text" id="saUser" placeholder="Login (registon_admin)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input type="password" id="saPass" placeholder="Parol" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <button onclick="superCreateAdmin()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">+ Admin yaratish</button>
+            </div>
+          </div>
+
+          <!-- Hotels Grid -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-semibold text-base">Barcha mehmonxonalar (Izolyatsiya qilingan)</h3>
+            <div id="superHotelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- All Admins Management (Kick / Activate / Delete) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h3 class="font-semibold text-base">Barcha Adminlar nazorati (Chiqarib yuborish / Bloklash)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="py-2.5 px-3">Ism / Login</th>
+                    <th class="py-2.5 px-3">Mehmonxona</th>
+                    <th class="py-2.5 px-3">Holati</th>
+                    <th class="py-2.5 px-3 text-right">Boshqaruv</th>
+                  </tr>
+                </thead>
+                <tbody id="superAdminsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section space-y-6">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Jami Kirim</span>
+                <span class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="kpiKirim" class="text-xl font-bold mt-2 tabular-nums">0 so'm</div>
+              <p id="kpiKirimSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">+ Oktabr qoldiq</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Jami Chiqim</span>
+                <span class="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="kpiChiqim" class="text-xl font-bold mt-2 tabular-nums">0 so'm</div>
+              <p id="kpiChiqimSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Avtomatik hisoblangan</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Kassa Qoldig'i</span>
+                <span class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="kpiCash" class="text-xl font-bold mt-2 tabular-nums">0 so'm</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Boshlang'ich + To'langan - Chiqim</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">To'lanmagan (Qarz)</span>
+                <span class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="kpiUnpaid" class="text-xl font-bold mt-2 text-amber-600 dark:text-amber-400 tabular-nums">0 so'm</div>
+              <p id="kpiUnpaidSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Undirilishi kerak</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Xonalar Bandligi</span>
+                <span class="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <div id="kpiOccupancy" class="text-xl font-bold mt-2 tabular-nums">0%</div>
+              <p id="kpiGuests" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Jami mehmonlar</p>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-semibold text-slate-900 dark:text-white">Kunlik Kirim va Chiqim dinamikasi</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Har bir kun bo'yicha tushum va xarajat taqqoslanishi</p>
+                </div>
+              </div>
+              <div class="relative h-72">
+                <canvas id="dailyFlowChart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="mb-4">
+                <h3 class="font-semibold text-slate-900 dark:text-white">Xarajatlar tarkibi</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Asosiy yo'nalishlar bo'yicha ulush</p>
+              </div>
+              <div class="relative h-72">
+                <canvas id="expenseGroupChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 + Recent Activity -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="mb-4">
+                <h3 class="font-semibold text-slate-900 dark:text-white">Xonalar bo'yicha daromad</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Eng ko'p tushum keltirgan xonalar</p>
+              </div>
+              <div class="relative h-72">
+                <canvas id="roomRevenueChart"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-semibold text-slate-900 dark:text-white">So'nggi kunlik hisob-kitoblar</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Oxirgi 7 kunlik kirim, chiqim va sof farq</p>
+                </div>
+                <button onclick="switchView('kirimlar')" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Barchasini ko'rish →</button>
+              </div>
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-sm text-left">
+                  <thead class="text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                      <th class="py-2.5 pr-3 font-medium">Sana</th>
+                      <th class="py-2.5 px-3 font-medium">Band xona</th>
+                      <th class="py-2.5 px-3 font-medium text-right">Kirim</th>
+                      <th class="py-2.5 px-3 font-medium text-right">Chiqim</th>
+                      <th class="py-2.5 pl-3 font-medium text-right">Kunlik farq</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentDaysBody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: KIRIMLAR & XONALAR -->
+        <section id="view-kirimlar" class="view-section hidden space-y-6">
+          <!-- Room Status Board -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-semibold text-slate-900 dark:text-white">Xonalar holati (Tanlangan sana bo'yicha)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Xonani bosib mehmon soni va narxini tez tahrirlashingiz mumkin</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="roomBoardDate" class="text-xs font-medium text-slate-500 dark:text-slate-400">Sana:</label>
+                <input type="date" id="roomBoardDate" onchange="renderRoomBoard()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div id="roomBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+          </div>
+
+          <!-- Kirimlar Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="kirimSearch" oninput="renderKirimTable()" placeholder="Sana bo'yicha qidirish..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <select id="kirimFilter" onchange="renderKirimTable()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="all">Barcha kunlar</option>
+                  <option value="paid">To'liq to'langan</option>
+                  <option value="unpaid">Qarzli (To'lanmagan)</option>
+                </select>
+              </div>
+              <button onclick="openKirimModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">
+                <i data-lucide="plus" class="w-4 h-4"></i> Yangi kunlik kirim
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  <tr>
+                    <th class="py-3 px-3 font-medium">Sana</th>
+                    <th class="py-3 px-3 font-medium">Band xonalar</th>
+                    <th class="py-3 px-3 font-medium text-center">Mehmon</th>
+                    <th class="py-3 px-3 font-medium text-right">Hammasi</th>
+                    <th class="py-3 px-3 font-medium text-right">To'langan</th>
+                    <th class="py-3 px-3 font-medium text-right">Qarz</th>
+                    <th class="py-3 px-3 font-medium text-right">Amallar</th>
+                  </tr>
+                </thead>
+                <tbody id="kirimTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CHIQIMLAR -->
+        <section id="view-chiqimlar" class="view-section hidden space-y-6">
+          <!-- Expense Groups Summary -->
+          <div id="expenseGroupCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+          <!-- Expenses Table -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="chiqimSearch" oninput="renderChiqimTable()" placeholder="Sana yoki xarajat turi..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <select id="chiqimCatFilter" onchange="renderChiqimTable()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="all">Barcha kategoriyalar</option>
+                </select>
+              </div>
+              <button onclick="openChiqimModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white text-sm font-medium">
+                <i data-lucide="plus" class="w-4 h-4"></i> Yangi chiqim
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  <tr>
+                    <th class="py-3 px-3 font-medium">Sana</th>
+                    <th class="py-3 px-3 font-medium">Xarajat turi</th>
+                    <th class="py-3 px-3 font-medium">Guruh</th>
+                    <th class="py-3 px-3 font-medium text-right">Summa</th>
+                    <th class="py-3 px-3 font-medium text-right">Amallar</th>
+                  </tr>
+                </thead>
+                <tbody id="chiqimTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MOLIYA VA AUDIT -->
+        <section id="view-hisobotlar" class="view-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- P&L Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-base text-slate-900 dark:text-white">Oylik Moliyaviy Balans (P&L)</h3>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-medium">Avtomatik hisob</span>
+              </div>
+              <div id="pnlSummary" class="space-y-3 text-sm"></div>
+            </div>
+
+            <!-- Excel Audit Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-white">Excel Formula Auditi</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Qo'lda yuritilgan jadvaldagi xatolar tizimda tuzatildi</p>
+                </div>
+              </div>
+              <div class="space-y-3 text-sm">
+                <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
+                  <div class="font-medium text-amber-900 dark:text-amber-300">1. Chiqimlar farqi: +283,000 so'm aniqlandi</div>
+                  <p class="text-xs text-amber-800/80 dark:text-amber-400/80 mt-1">Excel jami ustunida 51,699,000 so'm ko'rsatilgan, ammo barcha kataklar yig'indisi haqiqatda 51,982,000 so'm (Fayoz, Alisher, Ustaga va Sovun qatorlari pastki jamiga kirmay qolgan).</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-900/50">
+                  <div class="font-medium text-indigo-900 dark:text-indigo-300">2. To'lanmagan qarz: 400,000 so'm (29-noyabr)</div>
+                  <p class="text-xs text-indigo-800/80 dark:text-indigo-400/80 mt-1">29-noyabrda 2,200,000 so'm hisoblangan, 1,800,000 so'm to'langan. Tizim qolgan 400,000 so'm qarzni avtomatik ajratib ko'rsatdi.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Export / Import -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="font-semibold text-base text-slate-900 dark:text-white mb-1">Hisobotlarni yuklab olish va zaxiralash</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Ma'lumotlarni Excel (CSV) yoki JSON formatda saqlab oling</p>
+            <div class="flex flex-wrap gap-3">
+              <a href="/api/export/excel" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel (.xlsx) yuklab olish
+              </a>
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Yangi Excel (.xlsx) yuklash
+                <input type="file" accept=".xlsx" onchange="importExcelFile(event)" class="hidden" />
+              </label>
+              <button onclick="exportCSV('kirim')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">
+                <i data-lucide="download" class="w-4 h-4"></i> Kirimlar (CSV)
+              </button>
+              <button onclick="exportCSV('chiqim')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">
+                <i data-lucide="download" class="w-4 h-4"></i> Chiqimlar (CSV)
+              </button>
+              <button onclick="exportJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium">
+                <i data-lucide="file-json" class="w-4 h-4"></i> To'liq zaxira (JSON)
+              </button>
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> JSON yuklash
+                <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SOZLAMALAR -->
+        <section id="view-sozlamalar" class="view-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Kassa va Boshlang'ich Qoldiq</h3>
+              <div>
+                <label for="openingBalanceInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">O'tgan oydan qolgan qoldiq (Oktabr qoldiq, so'm)</label>
+                <div class="flex gap-2">
+                  <input type="number" id="openingBalanceInput" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+                  <button onclick="saveOpeningBalance()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Saqlash</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+              <h3 class="font-semibold text-base text-slate-900 dark:text-white">Xonalarni boshqarish</h3>
+              <div class="flex gap-2">
+                <input type="text" id="newRoomInput" placeholder="Masalan: 4-xona" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <button onclick="addRoom()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Qo'shish</button>
+              </div>
+              <div id="settingsRoomsList" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-rose-200 dark:border-rose-900/50 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-semibold text-base text-rose-600 dark:text-rose-400">Asl Excel ma'lumotlariga qaytarish</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Barcha kiritilgan o'zgarishlarni tozalab, dastlabki noyabr jadvaliga qaytaradi</p>
+            </div>
+            <button onclick="askConfirm('Barcha ma\\'lumotlarni dastlabki Excel holatiga qaytarasizmi?', resetToDefault)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">Tiklash</button>
+          </div>
+        </section>
+
+
+        <!-- VIEW: DEBITOR -->
+        <section id="view-debitor" class="view-section hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <h3 class="font-semibold text-base mb-1">Qarzdorlik (To'lanmagan hisoblar)</h3>
+            <p class="text-xs text-slate-500 mb-4">Barcha to'lanmagan kunlar va bir bosishda qarzni yopish</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <tr><th class="py-2.5 px-3">Sana</th><th class="py-2.5 px-3 text-right">Jami</th><th class="py-2.5 px-3 text-right">To'langan</th><th class="py-2.5 px-3 text-right">Qarz</th><th class="py-2.5 px-3 text-right">Amal</th></tr>
+                </thead>
+                <tbody id="debitorBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ROOM CATALOG -->
+        <section id="view-roomcatalog" class="view-section hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-semibold text-base">Xonalar fondi va tariflar</h3>
+            <div id="roomCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: HOUSEKEEPING -->
+        <section id="view-housekeeping" class="view-section hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-semibold text-base">Tozalash (Housekeeping) nazorati</h3>
+            <div id="hkGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: GENERIC MODULE ENGINE (13+ HOTEL MODULES) -->
+        <section id="view-module" class="view-section hidden space-y-5">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="modTitle" class="font-semibold text-base">Bo'lim</h3>
+                <p id="modDesc" class="text-xs text-slate-500"></p>
+              </div>
+              <span id="modTotalBadge" class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 text-xs font-semibold"></span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <input type="text" id="modInputTitle" placeholder="Nomi / F.I.Sh." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input type="text" id="modInputSub" placeholder="Tafsilot / Telefon / Sana" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input type="number" id="modInputAmt" placeholder="Summa / Miqdor" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button onclick="addCurrentModuleRecord()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Qo'shish</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                  <tr><th class="py-2.5 px-3">Nomi</th><th class="py-2.5 px-3">Tafsilot</th><th class="py-2.5 px-3">Holat</th><th class="py-2.5 px-3 text-right">Summa/Miqdor</th><th class="py-2.5 px-3 text-right">Amal</th></tr>
+                </thead>
+                <tbody id="modTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SECURITY & AUDIT -->
+        <section id="view-security" class="view-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 class="font-semibold text-base">Parolni yangilash</h3>
+              <input type="password" id="secOldPw" placeholder="Joriy parol" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <input type="password" id="secNewPw" placeholder="Yangi parol (kamida 6 belgi)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              <button onclick="changeMyPassword()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Parolni saqlash</button>
+              <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <h4 class="font-semibold text-sm">Ikki bosqichli himoya (2FA)</h4>
+                <button onclick="setup2FA()" class="w-full py-2 rounded-xl border border-emerald-600 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 text-xs font-medium">2FA kalitini yaratish</button>
+                <div id="tfaSetupBox" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs">
+                  <div>Authenticator ilovasiga kiriting: <code id="tfaSecretText" class="font-bold text-emerald-600 select-all"></code></div>
+                  <div class="flex gap-2">
+                    <input type="text" id="tfaVerifyCode" maxlength="6" placeholder="6 xonali kod" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+                    <button onclick="enable2FA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-medium">Yoqish</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+              <h3 class="font-semibold text-base">Xavfsizlik va Harakatlar Jurnali</h3>
+              <div class="overflow-x-auto max-h-[420px]">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-slate-500 border-b border-slate-200 dark:border-slate-800">
+                    <tr><th class="py-2 pr-3">Vaqt</th><th class="py-2 px-3">Foydalanuvchi</th><th class="py-2 px-3">Amal</th><th class="py-2 px-3">IP</th><th class="py-2 pl-3">Tafsilot</th></tr>
+                  </thead>
+                  <tbody id="secLogsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: KIRIM (ADD / EDIT DAY) -->
+  <div id="kirimModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="kirimModalTitle" class="font-bold text-lg">Kunlik kirim kiritish</h3>
+        <button onclick="closeModal('kirimModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="kmDate" class="block text-xs font-medium text-slate-500 mb-1">Sana</label>
+            <input type="date" id="kmDate" onchange="loadKirimDateIntoModal()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+          </div>
+          <div>
+            <label for="kmPaid" class="block text-xs font-medium text-slate-500 mb-1">To'langan summa (so'm)</label>
+            <input type="number" id="kmPaid" oninput="recalcKirimModal()" placeholder="Avtomatik hammasi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div id="kmRoomsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div>Jami hisoblandi: <strong id="kmTotalDisplay" class="text-emerald-600 dark:text-emerald-400 tabular-nums">0 so'm</strong></div>
+          <div>Qarz (To'lanmagan): <strong id="kmUnpaidDisplay" class="text-amber-600 dark:text-amber-400 tabular-nums">0 so'm</strong></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal('kirimModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+        <button onclick="saveKirimModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHIQIM (ADD / EDIT) -->
+  <div id="chiqimModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="chiqimModalTitle" class="font-bold text-lg">Chiqim qo'shish</h3>
+        <button onclick="closeModal('chiqimModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="cmDate" class="block text-xs font-medium text-slate-500 mb-1">Sana</label>
+          <input type="date" id="cmDate" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div>
+          <label for="cmCat" class="block text-xs font-medium text-slate-500 mb-1">Xarajat turi (Kategoriya)</label>
+          <select id="cmCat" onchange="toggleCustomCat()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></select>
+        </div>
+        <div id="cmCustomCatWrap" class="hidden">
+          <label for="cmCustomCat" class="block text-xs font-medium text-slate-500 mb-1">Yangi kategoriya nomi</label>
+          <input type="text" id="cmCustomCat" placeholder="Masalan: Gazeta, Suv filtri..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        </div>
+        <div>
+          <label for="cmAmount" class="block text-xs font-medium text-slate-500 mb-1">Summa (so'm)</label>
+          <input type="number" id="cmAmount" placeholder="150000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tabular-nums" />
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeModal('chiqimModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Bekor qilish</button>
+        <button onclick="saveChiqimModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <h3 class="font-bold text-base">Tasdiqlash</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirmModal')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium">Yo'q</button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">Ha, tasdiqlayman</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN LOGIN -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Admin tizimga kirish</h3>
+        <button onclick="closeModal('loginModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3">
+        <input type="text" id="loginUser" value="admin" placeholder="Login" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <input type="password" id="loginPass" value="admin123" placeholder="Parol" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+        <p class="text-[11px] text-slate-400">Standart kirish: <b>admin</b> / <b>admin123</b></p>
+        <button onclick="submitLogin()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">Kirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    let state = { openingBalance: 0, rooms: [], categories: [], kirimlar: [], chiqimlar: [] };
+    let CSRF_TOKEN = {{ csrf_token | tojson }};
+
+    const STORAGE_KEY = 'mehmonxona_pro_state_v1';
+    const THEME_KEY = 'mehmonxona_pro_theme_v1';
+
+    
+    let currentView = 'dashboard';
+    let charts = {};
+    let editingChiqimContext = null; // { date, oldCat }
+    let confirmCallback = null;
+
+    
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        headers: options.body instanceof FormData ? { 'X-CSRF-Token': CSRF_TOKEN } : { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN },
+        ...options
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Server xatoligi');
+      if (data.csrfToken) CSRF_TOKEN = data.csrfToken;
+      if (data.state) state = data.state;
+      return data;
+    }
+
+    async function loadStateFromServer() {
+      try {
+        state = await apiFetch('/api/state');
+        if (state.csrfToken) CSRF_TOKEN = state.csrfToken;
+        renderAll();
+      } catch (e) {
+        showToast("Server bilan bog'lanib bo'lmadi: " + e.message, 'error');
+      }
+    }
+
+    function _unusedLoad() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.kirimlar) && Array.isArray(parsed.chiqimlar)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function fmt(num) {
+      return Number(num || 0).toLocaleString('uz-UZ').replace(/,/g, ' ') + " so'm";
+    }
+
+    function fmtShort(num) {
+      const n = Number(num || 0);
+      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + ' mln';
+      if (Math.abs(n) >= 1000) return Math.round(n / 1000) + ' ming';
+      return String(n);
+    }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white'
+        : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function getCategoryGroup(cat) {
+      const c = cat.toLowerCase();
+      if (['hasan aka', 'lola xola', 'bugalter', 'fayoz', 'alisher', 'ustaga'].includes(c)) return 'Ish haqi va shaxslar';
+      if (c === 'bank') return 'Bank va moliya';
+      if (['wifi', 'svet', 'gaz', 'musur', 'suv', 'gaz qarz', 'telefon', 'e mehmon'].includes(c)) return 'Kommunal va xizmatlar';
+      if (['kafel kley', 'dastavka', 'sement', 'prokat perfa', 'lampochka', 'kafel', 'balgarka zapcast', 'linolum', 'komputer kabel'].includes(c)) return "Ta'mirlash va qurilish";
+      return "Xo'jalik va oziq-ovqat";
+    }
+
+    function computeMetrics() {
+      let totalKirim = 0, totalPaid = 0, totalUnpaid = 0, totalGuests = 0, occupiedRoomDays = 0;
+      const roomTotals = {};
+      state.rooms.forEach(r => roomTotals[r] = 0);
+
+      state.kirimlar.forEach(day => {
+        totalKirim += Number(day.total || 0);
+        totalPaid += Number(day.paid || 0);
+        totalUnpaid += Number(day.unpaid || 0);
+        Object.entries(day.rooms || {}).forEach(([rName, info]) => {
+          if (info && (info.price > 0 || info.guests > 0)) {
+            occupiedRoomDays++;
+            totalGuests += Number(info.guests || 0);
+            roomTotals[rName] = (roomTotals[rName] || 0) + Number(info.price || 0);
+          }
+        });
+      });
+
+      let totalChiqim = 0;
+      const groupTotals = {
+        'Ish haqi va shaxslar': 0,
+        'Bank va moliya': 0,
+        'Kommunal va xizmatlar': 0,
+        "Ta'mirlash va qurilish": 0,
+        "Xo'jalik va oziq-ovqat": 0
+      };
+      const catTotals = {};
+
+      state.chiqimlar.forEach(day => {
+        Object.entries(day.items || {}).forEach(([cat, val]) => {
+          const amount = Number(val || 0);
+          if (amount > 0) {
+            totalChiqim += amount;
+            catTotals[cat] = (catTotals[cat] || 0) + amount;
+            const grp = getCategoryGroup(cat);
+            groupTotals[grp] = (groupTotals[grp] || 0) + amount;
+          }
+        });
+      });
+
+      const opening = Number(state.openingBalance || 0);
+      const cashBalance = opening + totalPaid - totalChiqim;
+      const maxPossibleRoomDays = Math.max(1, state.kirimlar.length * state.rooms.length);
+      const occupancyPct = Math.round((occupiedRoomDays / maxPossibleRoomDays) * 100);
+
+      return {
+        opening, totalKirim, totalPaid, totalUnpaid, totalChiqim,
+        cashBalance, totalGuests, occupancyPct, roomTotals, groupTotals, catTotals
+      };
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobileBackdrop');
+      if (open) {
+        sb.classList.remove('sidebar-closed');
+        sb.classList.add('sidebar-open');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('sidebar-closed');
+        sb.classList.remove('sidebar-open');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition-all'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all';
+      });
+
+      const titles = {
+        debitor: ['Qarzdorlik', "To'lanmagan hisoblar nazorati"],
+        roomcatalog: ['Xonalar fondi', 'Xona turlari va standart tariflar'],
+        housekeeping: ['Tozalash (Housekeeping)', 'Xonalarning tozalik holati'],
+        security: ['Xavfsizlik va Audit', 'Parolni yangilash va kirishlar nazorati'],
+        module: ['Mehmonxona moduli', ''],
+        super: ['Super Admin Markazi', 'Barcha mehmonxonalar va adminlarni boshqarish'],
+        dashboard: ['Boshqaruv paneli', 'Kirim, chiqim, kassa qoldig\'i va xonalar statistikasi'],
+        kirimlar: ['Xonalar va Kirimlar', 'Xonalar bandligi, kunlik tushum va qarzdorlik nazorati'],
+        chiqimlar: ['Chiqimlar', 'Barcha xarajatlar, kategoriyalar va avtomatik yig\'indilar'],
+        hisobotlar: ['Moliya va Audit', 'Oylik P&L balans, Excel formula auditi va eksport'],
+        database: ["Ma'lumotlar bazasi", "SQLite (mehmonxona.db) jadvallari va real yozuvlar"],
+        adminlog: ["Adminlar va Audit", "Xodimlar huquqlari va tizim harakatlari jurnali"],
+        sozlamalar: ['Sozlamalar', 'Boshlang\'ich qoldiq, xonalar va tizim boshqaruvi']
+      };
+      document.getElementById('pageTitle').textContent = titles[view][0];
+      const subEl = document.getElementById('pageSubtitle'); if (subEl) subEl.textContent = (titles[view] && titles[view][1]) || '';
+
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      document.getElementById('themeLabel').textContent = isDark ? 'Yorug\' rejim' : 'Tungi rejim';
+      renderCharts();
+    }
+
+    function initTheme() {
+      try {
+        if (localStorage.getItem(THEME_KEY) === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.getElementById('themeLabel').textContent = 'Yorug\' rejim';
+        }
+      } catch (e) {}
+    }
+
+    function renderAll() {
+      renderSuperView();
+      const m = computeMetrics();
+      document.getElementById('sidebarCash').textContent = fmt(m.cashBalance);
+
+      // KPIs
+      document.getElementById('kpiKirim').textContent = fmt(m.totalKirim);
+      document.getElementById('kpiKirimSub').textContent = `+ ${fmtShort(m.opening)} Oktabr qoldiq`;
+      document.getElementById('kpiChiqim').textContent = fmt(m.totalChiqim);
+      document.getElementById('kpiCash').textContent = fmt(m.cashBalance);
+      document.getElementById('kpiUnpaid').textContent = fmt(m.totalUnpaid);
+      document.getElementById('kpiOccupancy').textContent = m.occupancyPct + '%';
+      document.getElementById('kpiGuests').textContent = `${m.totalGuests} ta mehmon-kun`;
+
+      renderRecentDays();
+      renderRoomBoard();
+      renderKirimTable();
+      renderExpenseGroups(m);
+      renderChiqimFilterOptions();
+      renderChiqimTable();
+      renderPnL(m);
+      renderSettings(m);
+      if (currentView === 'debitor') renderDebitorView();
+      if (currentView === 'roomcatalog' || currentView === 'housekeeping') renderRoomCatalogAndHK();
+      if (currentView === 'security') renderSecurityView();
+      if (currentView === 'module') renderModuleView();
+
+      if (currentView === 'dashboard') {
+        renderCharts(m);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRecentDays() {
+      const tbody = document.getElementById('recentDaysBody');
+      const dates = Array.from(new Set([
+        ...state.kirimlar.map(k => k.date),
+        ...state.chiqimlar.map(c => c.date)
+      ])).sort().reverse().slice(0, 7);
+
+      tbody.innerHTML = dates.map(d => {
+        const k = state.kirimlar.find(x => x.date === d);
+        const c = state.chiqimlar.find(x => x.date === d);
+        const kVal = k ? k.total : 0;
+        const cVal = c ? Object.values(c.items || {}).reduce((a, b) => a + Number(b || 0), 0) : 0;
+        const diff = kVal - cVal;
+        const activeRooms = k ? Object.values(k.rooms || {}).filter(r => r.price > 0).length : 0;
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 pr-3 font-medium tabular-nums">${d}</td>
+            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${activeRooms} / ${state.rooms.length}</td>
+            <td class="py-2.5 px-3 text-right text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">${fmt(kVal)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-600 dark:text-rose-400 font-medium tabular-nums">${fmt(cVal)}</td>
+            <td class="py-2.5 pl-3 text-right font-semibold tabular-nums ${diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${diff >= 0 ? '+' : ''}${fmt(diff)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCharts(metrics) {
+      const m = metrics || computeMetrics();
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(148, 163, 184, 0.2)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      const allDates = Array.from(new Set([
+        ...state.kirimlar.map(k => k.date),
+        ...state.chiqimlar.map(c => c.date)
+      ])).sort();
+
+      const kirimSeries = allDates.map(d => {
+        const k = state.kirimlar.find(x => x.date === d);
+        return k ? k.total : 0;
+      });
+      const chiqimSeries = allDates.map(d => {
+        const c = state.chiqimlar.find(x => x.date === d);
+        return c ? Object.values(c.items || {}).reduce((a, b) => a + Number(b || 0), 0) : 0;
+      });
+
+      if (charts.dailyFlow) charts.dailyFlow.destroy();
+      const ctx1 = document.getElementById('dailyFlowChart').getContext('2d');
+      charts.dailyFlow = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: allDates.map(d => d.slice(5)),
+          datasets: [
+            { label: 'Kirim', data: kirimSeries, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Chiqim', data: chiqimSeries, backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { ticks: { color: textColor, callback: v => fmtShort(v) }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      if (charts.expenseGroup) charts.expenseGroup.destroy();
+      const ctx2 = document.getElementById('expenseGroupChart').getContext('2d');
+      const grpLabels = Object.keys(m.groupTotals);
+      const grpData = Object.values(m.groupTotals);
+      charts.expenseGroup = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: grpLabels,
+          datasets: [{
+            data: grpData,
+            backgroundColor: ['#6366f1', '#0ea5e9', '#f59e0b', '#ec4899', '#10b981'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
+          }
+        }
+      });
+
+      if (charts.roomRevenue) charts.roomRevenue.destroy();
+      const ctx3 = document.getElementById('roomRevenueChart').getContext('2d');
+      charts.roomRevenue = new Chart(ctx3, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(m.roomTotals),
+          datasets: [{
+            label: 'Tushum',
+            data: Object.values(m.roomTotals),
+            backgroundColor: '#6366f1',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, callback: v => fmtShort(v) }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderRoomBoard() {
+      const dateInput = document.getElementById('roomBoardDate');
+      if (!dateInput.value) {
+        const latest = state.kirimlar.map(k => k.date).sort().pop() || '2026-11-30';
+        dateInput.value = latest;
+      }
+      const d = dateInput.value;
+      const day = state.kirimlar.find(k => k.date === d);
+      const grid = document.getElementById('roomBoardGrid');
+
+      grid.innerHTML = state.rooms.map(r => {
+        const info = day && day.rooms ? day.rooms[r] : null;
+        const occupied = info && info.price > 0;
+        return `
+          <button onclick="openKirimModal('${d}')" class="text-left p-3.5 rounded-xl border transition-all ${
+            occupied
+              ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 hover:border-emerald-400'
+              : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-slate-400'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">${r}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                occupied ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+              }">${occupied ? 'Band' : "Bo'sh"}</span>
+            </div>
+            <div class="mt-2 text-xs text-slate-500 dark:text-slate-400">${occupied ? info.guests + ' mehmon' : '0 mehmon'}</div>
+            <div class="mt-1 font-bold text-sm tabular-nums ${occupied ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'}">${occupied ? fmt(info.price) : "0 so'm"}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKirimTable() {
+      const q = (document.getElementById('kirimSearch').value || '').toLowerCase();
+      const filter = document.getElementById('kirimFilter').value;
+      const tbody = document.getElementById('kirimTableBody');
+
+      const rows = [...state.kirimlar]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter(k => {
+          if (q && !k.date.includes(q)) return false;
+          if (filter === 'paid' && k.unpaid > 0) return false;
+          if (filter === 'unpaid' && k.unpaid <= 0) return false;
+          return true;
+        });
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Ma'lumot topilmadi</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(k => {
+        const roomBadges = Object.entries(k.rooms || {})
+          .filter(([, v]) => v.price > 0)
+          .map(([r, v]) => `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs mr-1 mb-1">${r}: ${fmtShort(v.price)}</span>`)
+          .join('');
+        const guests = Object.values(k.rooms || {}).reduce((s, v) => s + Number(v.guests || 0), 0);
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-3 font-medium whitespace-nowrap tabular-nums">${k.date}</td>
+            <td class="py-3 px-3 max-w-xs">${roomBadges || '<span class="text-slate-400 text-xs">Band xona yo\'q</span>'}</td>
+            <td class="py-3 px-3 text-center tabular-nums">${guests}</td>
+            <td class="py-3 px-3 text-right font-semibold tabular-nums">${fmt(k.total)}</td>
+            <td class="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 tabular-nums">${fmt(k.paid)}</td>
+            <td class="py-3 px-3 text-right tabular-nums">
+              ${k.unpaid > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-semibold">${fmt(k.unpaid)}</span>`
+                : `<span class="text-slate-400 text-xs">0</span>`}
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              ${k.unpaid > 0 ? `<button onclick="payDebt('${k.date}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">Qarzni yopish</button>` : ''}
+              <button onclick="openKirimModal('${k.date}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">Tahrirlash</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function payDebt(date) {
+      try {
+        await apiFetch('/api/kirim/pay-debt', { method: 'POST', body: JSON.stringify({ date }) });
+        await loadStateFromServer();
+        showToast(`${date} sanasidagi qarz to'liq yopildi!`);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function renderExpenseGroups(m) {
+      const wrap = document.getElementById('expenseGroupCards');
+      const total = Math.max(1, m.totalChiqim);
+      wrap.innerHTML = Object.entries(m.groupTotals).map(([name, val]) => {
+        const pct = Math.round((val / total) * 100);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">${name}</div>
+            <div class="text-base font-bold mt-1.5 tabular-nums">${fmt(val)}</div>
+            <div class="mt-2 h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-500 rounded-full" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">${pct}% ulush</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChiqimFilterOptions() {
+      const sel = document.getElementById('chiqimCatFilter');
+      const prev = sel.value;
+      const cats = Array.from(new Set(state.categories)).sort();
+      sel.innerHTML = `<option value="all">Barcha kategoriyalar</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (cats.includes(prev)) sel.value = prev;
+    }
+
+    function renderChiqimTable() {
+      const q = (document.getElementById('chiqimSearch').value || '').toLowerCase();
+      const catFilter = document.getElementById('chiqimCatFilter').value;
+      const tbody = document.getElementById('chiqimTableBody');
+
+      const flat = [];
+      state.chiqimlar.forEach(day => {
+        Object.entries(day.items || {}).forEach(([cat, amount]) => {
+          if (amount > 0) {
+            flat.push({ date: day.date, cat, group: getCategoryGroup(cat), amount: Number(amount) });
+          }
+        });
+      });
+
+      const filtered = flat
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter(item => {
+          if (catFilter !== 'all' && item.cat !== catFilter) return false;
+          if (q && !item.date.includes(q) && !item.cat.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Chiqim topilmadi</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-medium whitespace-nowrap tabular-nums">${item.date}</td>
+          <td class="py-2.5 px-3 font-medium">${item.cat}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300">${item.group}</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold text-rose-600 dark:text-rose-400 tabular-nums">${fmt(item.amount)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openChiqimModal('${item.date}', '${item.cat.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">Tahrirlash</button>
+            <button onclick="deleteChiqim('${item.date}', '${item.cat.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs">O'chirish</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPnL(m) {
+      const netProfit = m.totalKirim - m.totalChiqim;
+      document.getElementById('pnlSummary').innerHTML = `
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Boshlang'ich qoldiq (Oktabr):</span>
+          <span class="font-semibold tabular-nums">${fmt(m.opening)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Jami hisoblangan kirim:</span>
+          <span class="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">+ ${fmt(m.totalKirim)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Shundan haqiqatda to'langan:</span>
+          <span class="font-semibold tabular-nums">${fmt(m.totalPaid)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Undirilmagan qarzlar:</span>
+          <span class="font-semibold text-amber-600 dark:text-amber-400 tabular-nums">${fmt(m.totalUnpaid)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Jami chiqimlar:</span>
+          <span class="font-semibold text-rose-600 dark:text-rose-400 tabular-nums">- ${fmt(m.totalChiqim)}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-slate-500">Oylik sof natija (Kirim - Chiqim):</span>
+          <span class="font-bold tabular-nums ${netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfit >= 0 ? '+' : ''}${fmt(netProfit)}</span>
+        </div>
+        <div class="flex justify-between pt-2 text-base">
+          <span class="font-bold">Kassadagi joriy qoldiq:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">${fmt(m.cashBalance)}</span>
+        </div>
+      `;
+    }
+
+    function renderSettings(m) {
+      document.getElementById('openingBalanceInput').value = m.opening;
+      document.getElementById('settingsRoomsList').innerHTML = state.rooms.map(r => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          ${r}
+          <button onclick="removeRoom('${r}')" class="text-slate-400 hover:text-rose-500" title="O'chirish">×</button>
+        </span>
+      `).join('');
+    }
+
+    // MODALS
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openKirimModal(dateStr) {
+      const d = dateStr || new Date().toISOString().slice(0, 10);
+      document.getElementById('kmDate').value = d;
+      loadKirimDateIntoModal();
+      openModal('kirimModal');
+    }
+
+    function loadKirimDateIntoModal() {
+      const d = document.getElementById('kmDate').value;
+      const existing = state.kirimlar.find(x => x.date === d);
+      const wrap = document.getElementById('kmRoomsContainer');
+
+      wrap.innerHTML = state.rooms.map(r => {
+        const info = existing && existing.rooms ? existing.rooms[r] : null;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 space-y-2">
+            <div class="font-semibold text-xs text-slate-700 dark:text-slate-200">${r}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" data-room-guests="${r}" value="${info ? info.guests : ''}" placeholder="Mehmon" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input type="number" data-room-price="${r}" value="${info ? info.price : ''}" oninput="recalcKirimModal()" placeholder="Narxi" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs tabular-nums" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('kmPaid').value = existing ? existing.paid : '';
+      recalcKirimModal();
+    }
+
+    function recalcKirimModal() {
+      let total = 0;
+      document.querySelectorAll('[data-room-price]').forEach(inp => {
+        total += Number(inp.value || 0);
+      });
+      const paidInp = document.getElementById('kmPaid').value;
+      const paid = paidInp === '' ? total : Number(paidInp || 0);
+      const unpaid = Math.max(0, total - paid);
+      document.getElementById('kmTotalDisplay').textContent = fmt(total);
+      document.getElementById('kmUnpaidDisplay').textContent = fmt(unpaid);
+    }
+
+    function saveKirimModal() {
+      const d = document.getElementById('kmDate').value;
+      if (!d) return showToast('Sanani tanlang!', 'error');
+
+      const roomsObj = {};
+      let total = 0;
+      state.rooms.forEach(r => {
+        const g = Number(document.querySelector(`[data-room-guests="${r}"]`)?.value || 0);
+        const p = Number(document.querySelector(`[data-room-price="${r}"]`)?.value || 0);
+        if (g > 0 || p > 0) {
+          roomsObj[r] = { guests: g, price: p };
+          total += p;
+        }
+      });
+
+      const paidRaw = document.getElementById('kmPaid').value;
+      const paid = paidRaw === '' ? total : Number(paidRaw || 0);
+      const unpaid = Math.max(0, total - paid);
+
+      apiFetch('/api/kirim', {
+        method: 'POST',
+        body: JSON.stringify({ date: d, rooms: roomsObj, paid: paidRaw === '' ? null : paid })
+      }).then(async () => {
+        closeModal('kirimModal');
+        await loadStateFromServer();
+        showToast(`${d} sanasi uchun kirim Python bazasiga saqlandi!`);
+      }).catch(e => showToast(e.message, 'error'));
+    }
+
+    function openChiqimModal(dateStr, catName) {
+      editingChiqimContext = (dateStr && catName) ? { date: dateStr, oldCat: catName } : null;
+      document.getElementById('chiqimModalTitle').textContent = editingChiqimContext ? "Chiqimni tahrirlash" : "Yangi chiqim qo'shish";
+
+      const sel = document.getElementById('cmCat');
+      const cats = Array.from(new Set(state.categories)).sort();
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="__custom__">+ Yangi kategoriya qo'shish...</option>`;
+
+      if (editingChiqimContext) {
+        document.getElementById('cmDate').value = dateStr;
+        sel.value = catName;
+        const day = state.chiqimlar.find(x => x.date === dateStr);
+        document.getElementById('cmAmount').value = day && day.items ? (day.items[catName] || '') : '';
+      } else {
+        document.getElementById('cmDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('cmAmount').value = '';
+      }
+      toggleCustomCat();
+      openModal('chiqimModal');
+    }
+
+    function toggleCustomCat() {
+      const val = document.getElementById('cmCat').value;
+      document.getElementById('cmCustomCatWrap').classList.toggle('hidden', val !== '__custom__');
+    }
+
+    function saveChiqimModal() {
+      const d = document.getElementById('cmDate').value;
+      let cat = document.getElementById('cmCat').value;
+      if (cat === '__custom__') {
+        cat = (document.getElementById('cmCustomCat').value || '').trim();
+        if (!cat) return showToast('Yangi kategoriya nomini kiriting!', 'error');
+        if (!state.categories.includes(cat)) state.categories.push(cat);
+      }
+      const amount = Number(document.getElementById('cmAmount').value || 0);
+      if (!d || amount <= 0) return showToast('Sana va musbat summani kiriting!', 'error');
+
+      apiFetch('/api/chiqim', {
+        method: 'POST',
+        body: JSON.stringify({
+          date: d,
+          category: cat,
+          amount,
+          old_date: editingChiqimContext ? editingChiqimContext.date : null,
+          old_category: editingChiqimContext ? editingChiqimContext.oldCat : null
+        })
+      }).then(async () => {
+        closeModal('chiqimModal');
+        await loadStateFromServer();
+        showToast('Chiqim Python bazasiga saqlandi!');
+      }).catch(e => showToast(e.message, 'error'));
+    }
+
+    function deleteChiqim(date, cat) {
+      askConfirm(`${date} sanasidagi "${cat}" xarajatini o'chirasizmi?`, async () => {
+        try {
+          await apiFetch('/api/chiqim', { method: 'DELETE', body: JSON.stringify({ date, category: cat }) });
+          await loadStateFromServer();
+          showToast("Xarajat o'chirildi!", 'info');
+        } catch (e) { showToast(e.message, 'error'); }
+      });
+    }
+
+    function askConfirm(msg, cb) {
+      document.getElementById('confirmMessage').textContent = msg;
+      confirmCallback = cb;
+      openModal('confirmModal');
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    async function saveOpeningBalance() {
+      try {
+        const val = Number(document.getElementById('openingBalanceInput').value || 0);
+        await apiFetch('/api/settings/opening-balance', { method: 'POST', body: JSON.stringify({ openingBalance: val }) });
+        await loadStateFromServer();
+        showToast("Boshlang'ich qoldiq bazada yangilandi!");
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function addRoom() {
+      try {
+        const name = (document.getElementById('newRoomInput').value || '').trim();
+        if (!name) return;
+        await apiFetch('/api/rooms', { method: 'POST', body: JSON.stringify({ name }) });
+        document.getElementById('newRoomInput').value = '';
+        await loadStateFromServer();
+        showToast(`${name} bazaga qo'shildi!`);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function removeRoom(name) {
+      try {
+        await apiFetch('/api/rooms', { method: 'DELETE', body: JSON.stringify({ name }) });
+        await loadStateFromServer();
+        showToast(`${name} o'chirildi`, 'info');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function resetToDefault() {
+      await loadStateFromServer();
+      showToast("Ma'lumotlar server bazasidan yangilandi!");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV(type) {
+      if (type === 'kirim') {
+        const lines = [['Sana', ...state.rooms, 'Hammasi', "To'langan", "To'lanmagan"].join(',')];
+        [...state.kirimlar].sort((a, b) => a.date.localeCompare(b.date)).forEach(k => {
+          const rVals = state.rooms.map(r => (k.rooms && k.rooms[r] ? k.rooms[r].price : 0));
+          lines.push([k.date, ...rVals, k.total, k.paid, k.unpaid].join(','));
+        });
+        downloadFile('kirimlar_hisobot.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+      } else {
+        const lines = [['Sana', 'Kategoriya', 'Guruh', 'Summa'].join(',')];
+        [...state.chiqimlar].sort((a, b) => a.date.localeCompare(b.date)).forEach(day => {
+          Object.entries(day.items || {}).forEach(([cat, val]) => {
+            if (val > 0) lines.push([day.date, `"${cat}"`, `"${getCategoryGroup(cat)}"`, val].join(','));
+          });
+        });
+        downloadFile('chiqimlar_hisobot.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+      }
+      showToast('CSV fayl yuklab olindi!');
+    }
+
+    function exportJSON() {
+      downloadFile('mehmonxona_zaxira.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('JSON zaxira yuklab olindi!');
+    }
+
+    function importJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.kirimlar) && Array.isArray(parsed.chiqimlar)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('JSON zaxira muvaffaqiyatli yuklandi!');
+          } else {
+            showToast("Noto'g'ri JSON format!", 'error');
+          }
+        } catch (err) {
+          showToast("Faylni o'qishda xatolik!", 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    
+    async function importExcelFile(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await apiFetch('/api/import-excel', { method: 'POST', body: fd });
+        await loadStateFromServer();
+        showToast(`Excel (${res.kind}) bazaga qo'shildi: ${res.count} ta yozuv!`);
+      } catch (e) {
+        showToast(e.message, 'error');
+      }
+      evt.target.value = '';
+    }
+
+    
+
+
+    async function submitLogin() {
+      const username = document.getElementById('loginUser').value.trim();
+      const password = document.getElementById('loginPass').value;
+      try {
+        const res = await apiFetch('/api/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+        document.getElementById('adminNameDisplay').textContent = res.user.full_name;
+        document.getElementById('adminRoleDisplay').textContent = res.user.role;
+        document.getElementById('adminAvatar').textContent = res.user.full_name[0].toUpperCase();
+        closeModal('loginModal');
+        showToast('Xush kelibsiz, ' + res.user.full_name + '!');
+        checkSessionOnLoad();
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    
+    async function logoutUser() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    async function checkSessionOnLoad() {
+      try {
+        const res = await fetch('/api/me');
+        const data = await res.json();
+        if (data.user) {
+          
+          await checkSessionOnLoad();
+        }
+      } catch (e) {}
+    }
+
+    async function switchActiveHotel(hid) {
+      await apiFetch('/api/super/switch-hotel', { method: 'POST', body: JSON.stringify({ hotel_id: Number(hid) }) });
+      await checkSessionOnLoad();
+      showToast('Mehmonxona almashtirildi!');
+    }
+
+    async function superCreateHotel() {
+      const name = document.getElementById('shName').value.trim();
+      const city = document.getElementById('shCity').value.trim();
+      const opening_balance = Number(document.getElementById('shOpen').value || 0);
+      try {
+        await apiFetch('/api/super/hotels', { method: 'POST', body: JSON.stringify({ name, city, opening_balance }) });
+        document.getElementById('shName').value = '';
+        document.getElementById('shCity').value = '';
+        document.getElementById('shOpen').value = '';
+        await checkSessionOnLoad();
+        showToast('Yangi mehmonxona yaratildi!');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function superCreateAdmin() {
+      const hotel_id = Number(document.getElementById('saHotelId').value);
+      const full_name = document.getElementById('saName').value.trim();
+      const username = document.getElementById('saUser').value.trim();
+      const password = document.getElementById('saPass').value;
+      try {
+        await apiFetch('/api/super/admins', { method: 'POST', body: JSON.stringify({ hotel_id, full_name, username, password }) });
+        document.getElementById('saName').value = '';
+        document.getElementById('saUser').value = '';
+        document.getElementById('saPass').value = '';
+        await checkSessionOnLoad();
+        showToast('Yangi admin qo\'shildi!');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function manageAdmin(id, action) {
+      try {
+        const res = await apiFetch('/api/super/admins/' + id, { method: 'POST', body: JSON.stringify({ action }) });
+        await checkSessionOnLoad();
+        showToast(res.message || 'Bajarildi!');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    function renderSuperView() {
+      const u = state.currentUser;
+      const isSuper = u && u.role === 'super_admin';
+      document.getElementById('navSuperBtn').classList.toggle('hidden', !isSuper);
+      const sw = document.getElementById('superHotelSwitcher');
+      sw.classList.toggle('hidden', !isSuper);
+
+      if (u) {
+        document.getElementById('adminNameDisplay').textContent = u.full_name;
+        document.getElementById('adminRoleDisplay').textContent = isSuper ? 'Super Admin' : 'Mehmonxona Admini';
+        document.getElementById('adminAvatar').textContent = (u.full_name || 'A')[0].toUpperCase();
+      }
+      if (state.hotel) {
+        document.getElementById('activeHotelBadge').textContent = state.hotel.name + (state.hotel.city ? ' (' + state.hotel.city + ')' : '');
+      }
+
+      if (!isSuper) return;
+
+      const hotels = state.superHotels || [];
+      sw.innerHTML = hotels.map(h => `<option value="${h.id}" ${state.hotel && state.hotel.id === h.id ? 'selected' : ''}>${h.name}</option>`).join('');
+      const saSel = document.getElementById('saHotelId');
+      if (saSel) saSel.innerHTML = hotels.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
+
+      const grid = document.getElementById('superHotelsGrid');
+      if (grid) {
+        grid.innerHTML = hotels.map(h => `
+          <div class="p-4 rounded-2xl border ${state.hotel && state.hotel.id === h.id ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800'} space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-sm">${h.name}</div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">${h.rooms_count} xona</span>
+            </div>
+            <div class="text-xs text-slate-500">${h.city || 'Shahar ko\'rsatilmagan'} • ${h.admins_count} ta admin</div>
+            <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+              <div>Kirim: <b class="text-emerald-600">${fmtShort(h.total_kirim)}</b></div>
+              <div>Chiqim: <b class="text-rose-600">${fmtShort(h.total_chiqim)}</b></div>
+              <div>Kassa: <b class="text-indigo-600">${fmtShort(h.cash_balance)}</b></div>
+              <div>Qarz: <b class="text-amber-600">${fmtShort(h.total_unpaid)}</b></div>
+            </div>
+            <button onclick="switchActiveHotel(${h.id}); switchView('dashboard');" class="w-full mt-2 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-medium">Shu mehmonxonaga kirish</button>
+          </div>
+        `).join('');
+      }
+
+      const admBody = document.getElementById('superAdminsBody');
+      if (admBody) {
+        admBody.innerHTML = (state.superAdmins || []).map(a => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3"><div class="font-semibold">${a.full_name}</div><div class="text-xs text-slate-400">@${a.username}</div></td>
+            <td class="py-2.5 px-3 text-xs">${a.hotel_name || 'Barcha mehmonxonalar'}</td>
+            <td class="py-2.5 px-3">${a.is_active ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs">Faol</span>' : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs">Chiqarilgan</span>'}</td>
+            <td class="py-2.5 px-3 text-right space-x-1">
+              ${a.role === 'super_admin' ? '<span class="text-xs text-slate-400">Asosiy egasi</span>' : (
+                a.is_active
+                  ? `<button onclick="manageAdmin(${a.id}, 'kick')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs">Chiqarib yuborish</button>`
+                  : `<button onclick="manageAdmin(${a.id}, 'activate')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs">Qayta tiklash</button>`
+              ) + ` <button onclick="manageAdmin(${a.id}, 'delete')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs">O'chirish</button>`}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    
+    let activeModuleKey = 'bookings';
+    const MODULE_META = {
+      cashbox: { title: 'Kassa va Bank', desc: 'Naqd, plastik karta va bank hisoblari harakati', statuses: ['Kirim', 'Chiqim', 'Inkassatsiya'] },
+      bookings: { title: 'Bron qilish (Booking)', desc: 'Kelajakdagi mehmonlar bandlovlari va oldindan to\'lov', statuses: ['Tasdiqlangan', 'Kutilmoqda', 'Bekor qilingan'] },
+      guests: { title: 'Mehmonlar bazasi (CRM)', desc: 'Doimiy mehmonlar, pasport/telefon va VIP status', statuses: ['Oddiy', 'Doimiy', 'VIP'] },
+      checkin: { title: 'Check-in / Check-out', desc: 'Mehmonlarni joylashtirish va chiqarish jurnali', statuses: ['Joylashtirildi', 'Chiqib ketdi', 'Kutilmoqda'] },
+      emehmon: { title: 'E-Mehmon Hisobi', desc: 'Davlat registratsiyasi va turistik yig\'im nazorati', statuses: ['Yuborildi', 'Jarayonda', 'Qarzdor'] },
+      services: { title: 'Mini-bar va Xizmatlar', desc: 'Nonushta, kir yuvish, transfer va choy/suv sotuvi', statuses: ['To\'langan', 'Xonaga yozildi'] },
+      inventory: { title: 'Ombor va Inventar', desc: 'Sovun, shampun, choyshab, sochiq qoldiqlari', statuses: ['Yetarli', 'Kam qoldi', 'Tugagan'] },
+      maintenance: { title: "Ta'mirlash va Texnika", desc: 'Santexnika, elektr va jihozlar ta\'miri arizalari', statuses: ['Yangi', 'Jarayonda', 'Tuzatildi'] },
+      staff: { title: 'Xodimlar va Ish haqi', desc: 'Xodimlar shtati, oylik maosh va avanslar', statuses: ['Faol', 'Ta\'tilda', 'Bo\'shatilgan'] },
+      shifts: { title: 'Smenalar jadvali', desc: 'Reception va tozalash bo\'limi navbatchiligi', statuses: ['Kunduzgi', 'Tungi', 'Yakunlandi'] },
+      tasks: { title: 'Vazifalar (Tasks)', desc: 'Xodimlarga kunlik topshiriqlar nazorati', statuses: ['Bajarilmoqda', 'Bajarildi', 'Kechikdi'] },
+      partners: { title: 'Hamkorlar va Agentliklar', desc: 'Booking.com, turfirmalar va komissiya foizlari', statuses: ['Faol', 'Muzlatilgan'] },
+      documents: { title: 'Hujjatlar va Kvitansiyalar', desc: 'Hisob-faktura, shartnoma va to\'lov cheklari', statuses: ['Tayyor', 'Imzolangan'] }
+    };
+
+    function openModule(key) {
+      activeModuleKey = key;
+      switchView('module');
+      renderModuleView();
+    }
+
+    function renderModuleView() {
+      const meta = MODULE_META[activeModuleKey] || { title: activeModuleKey, desc: '', statuses: ['Faol'] };
+      document.getElementById('pageTitle').textContent = meta.title;
+      const subEl = document.getElementById('pageSubtitle');
+      if (subEl) subEl.textContent = meta.desc;
+      document.getElementById('modTitle').textContent = meta.title;
+      document.getElementById('modDesc').textContent = meta.desc;
+
+      const rows = (state.modules && state.modules[activeModuleKey]) || [];
+      const sumAmt = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
+      document.getElementById('modTotalBadge').textContent = `${rows.length} ta yozuv • Jami: ${fmt(sumAmt)}`;
+
+      const tbody = document.getElementById('modTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Hozircha yozuv yo\'q</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-medium">${r.title}</td>
+          <td class="py-2.5 px-3 text-slate-500 text-xs">${r.subtitle || ''}</td>
+          <td class="py-2.5 px-3">
+            <select onchange="updateModStatus(${r.id}, this.value)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+              ${meta.statuses.map(st => `<option value="${st}" ${r.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums">${fmt(r.amount)}</td>
+          <td class="py-2.5 px-3 text-right"><button onclick="deleteModRecord(${r.id})" class="text-rose-600 text-xs hover:underline">O'chirish</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function addCurrentModuleRecord() {
+      const title = document.getElementById('modInputTitle').value.trim();
+      const subtitle = document.getElementById('modInputSub').value.trim();
+      const amount = Number(document.getElementById('modInputAmt').value || 0);
+      const meta = MODULE_META[activeModuleKey] || { statuses: ['Faol'] };
+      try {
+        await apiFetch('/api/modules/' + activeModuleKey, {
+          method: 'POST',
+          body: JSON.stringify({ title, subtitle, amount, status: meta.statuses[0] })
+        });
+        document.getElementById('modInputTitle').value = '';
+        document.getElementById('modInputSub').value = '';
+        document.getElementById('modInputAmt').value = '';
+        await loadStateFromServer();
+        renderModuleView();
+        showToast("Yozuv qo'shildi!");
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function updateModStatus(id, status) {
+      await apiFetch('/api/modules/status', { method: 'POST', body: JSON.stringify({ id, status }) });
+      await loadStateFromServer();
+      renderModuleView();
+    }
+
+    async function deleteModRecord(id) {
+      await apiFetch('/api/modules/' + id, { method: 'DELETE' });
+      await loadStateFromServer();
+      renderModuleView();
+      showToast("O'chirildi", 'info');
+    }
+
+    function renderDebitorView() {
+      const rows = (state.kirimlar || []).filter(k => k.unpaid > 0);
+      const body = document.getElementById('debitorBody');
+      if (!body) return;
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-emerald-600 font-medium">Barcha qarzlar to\'liq yopilgan!</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(k => `
+        <tr>
+          <td class="py-2.5 px-3 font-medium">${k.date}</td>
+          <td class="py-2.5 px-3 text-right">${fmt(k.total)}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-600">${fmt(k.paid)}</td>
+          <td class="py-2.5 px-3 text-right text-amber-600 font-bold">${fmt(k.unpaid)}</td>
+          <td class="py-2.5 px-3 text-right"><button onclick="payDebt('${k.date}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs">Yopish</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRoomCatalogAndHK() {
+      const meta = state.roomMeta || {};
+      const catGrid = document.getElementById('roomCatalogGrid');
+      if (catGrid) {
+        catGrid.innerHTML = state.rooms.map(r => {
+          const m = meta[r] || {};
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1">
+              <div class="font-bold text-sm">${r}</div>
+              <div class="text-xs text-slate-500">Turi: ${m.room_type || 'Standart'} • Sig'im: ${m.capacity || 3} kishi</div>
+              <div class="text-sm font-semibold text-emerald-600">${fmt(m.default_price || 350000)} / kun</div>
+            </div>
+          `;
+        }).join('');
+      }
+      const hkGrid = document.getElementById('hkGrid');
+      if (hkGrid) {
+        const statuses = ['Toza', 'Tozalanmoqda', 'Kir', "Ta'mirda"];
+        hkGrid.innerHTML = state.rooms.map(r => {
+          const cur = (meta[r] && meta[r].hk_status) || 'Toza';
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="font-bold text-sm">${r}</div>
+              <select onchange="updateRoomHK('${r}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+                ${statuses.map(s => `<option value="${s}" ${cur === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function updateRoomHK(name, hk_status) {
+      await apiFetch('/api/rooms/hk', { method: 'POST', body: JSON.stringify({ name, hk_status }) });
+      await loadStateFromServer();
+      showToast(`${name}: ${hk_status}`);
+    }
+
+    function renderSecurityView() {
+      const body = document.getElementById('secLogsBody');
+      if (!body) return;
+      body.innerHTML = (state.auditLogs || []).map(l => `
+        <tr>
+          <td class="py-2 pr-3 text-slate-500 tabular-nums">${l.created_at}</td>
+          <td class="py-2 px-3 font-medium">${l.admin_username}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${l.action}</span></td>
+          <td class="py-2 px-3 text-slate-400">${l.ip_address || '-'}</td>
+          <td class="py-2 pl-3 text-slate-500">${l.details}</td>
+        </tr>
+      `).join('');
+    }
+
+    
+    async function setup2FA() {
+      try {
+        const res = await apiFetch('/api/2fa/setup', { method: 'POST', body: '{}' });
+        document.getElementById('tfaSecretText').textContent = res.secret;
+        document.getElementById('tfaSetupBox').classList.remove('hidden');
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+    async function enable2FA() {
+      const code = document.getElementById('tfaVerifyCode').value.trim();
+      try {
+        const res = await apiFetch('/api/2fa/enable', { method: 'POST', body: JSON.stringify({ code }) });
+        document.getElementById('tfaSetupBox').classList.add('hidden');
+        showToast(res.message);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    async function changeMyPassword() {
+      const old_password = document.getElementById('secOldPw').value;
+      const new_password = document.getElementById('secNewPw').value;
+      try {
+        const res = await apiFetch('/api/change-password', { method: 'POST', body: JSON.stringify({ old_password, new_password }) });
+        document.getElementById('secOldPw').value = '';
+        document.getElementById('secNewPw').value = '';
+        showToast(res.message);
+      } catch (e) { showToast(e.message, 'error'); }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      switchView('dashboard');
+      checkSessionOnLoad();
+    });
+  </script>
+</body>
+</html>

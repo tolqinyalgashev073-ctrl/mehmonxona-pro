@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehmonxona Pro — Avtomatlashtirilgan Mehmonxona Boshqaruv Platformasi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-bold text-white">M</div>
+        <span class="font-bold text-lg text-white">Mehmonxona Pro</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#features" class="hover:text-white">Imkoniyatlar</a>
+        <a href="/register-hotel" class="hover:text-white">Mehmonxona ulash</a>
+        <a href="/login" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium">Tizimga kirish</a>
+      </nav>
+      <a href="/login" class="md:hidden px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium">Kirish</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center space-y-6">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+        Bulutli va Xavfsiz PMS Tizimi
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+        Mehmonxonangiz kirim-chiqimi, xonalari va xodimlarini bitta tizimda boshqaring
+      </h1>
+      <p class="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
+        Har bir mehmonxona uchun alohida himoyalangan kabinet, avtomatik Excel (.xlsx) import/eksport, 22 ta boshqaruv moduli, E-Mehmon va bronlar nazorati.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a href="/login" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25">Admin kabinetiga kirish</a>
+        <a href="/register-hotel" class="px-6 py-3 rounded-xl border border-slate-700 hover:bg-slate-900 text-slate-200 font-semibold text-sm">Yangi mehmonxona ulash</a>
+      </div>
+    </section>
+
+    <section id="features" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+        <h3 class="font-bold text-base text-white">Kuchli Xavfsizlik</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">PBKDF2-SHA256 shifrlash, 5 marta xato urinishdan keyin avtomatik bloklash, har bir mehmonxona ma'lumotlarini 100% ajratish va IP audit jurnali.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+        <h3 class="font-bold text-base text-white">22 ta Boshqaruv Moduli</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">Kirim-chiqim, Qarzdorlik, Bron qilish, Mehmonlar CRM, Check-in/out, Housekeeping, Ombor, Xodimlar, Smenalar, E-Mehmon va Hamkorlar.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+        <h3 class="font-bold text-base text-white">Tezkor Excel Import</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">Eski Excel jadvallaringizni (.xlsx) yuklang — tizim xonalar va xarajatlarni o'zi avtomatik ajratib, grafiklarni chiqarib beradi.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

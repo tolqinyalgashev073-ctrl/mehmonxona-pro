@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehmonxona ulash — Mehmonxona Pro</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
+  <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-7 shadow-2xl space-y-5">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-white">Yangi mehmonxona ulash</h1>
+        <p class="text-xs text-slate-400 mt-1">So'rov yuboring — Super Admin sizga alohida kabinet ochib beradi</p>
+      </div>
+      <a href="/" class="text-xs text-emerald-400 hover:underline">← Bosh sahifa</a>
+    </div>
+
+    <form id="regForm" class="space-y-3.5">
+      <input type="text" id="hotelName" required placeholder="Mehmonxona nomi (masalan: Registon Inn)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+      <input type="text" id="city" required placeholder="Shahar (Samarqand, Buxoro...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+      <input type="text" id="ownerName" required placeholder="Rahbar / Admin ismi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+      <input type="text" id="phone" required placeholder="Telefon raqam (+998 90 ...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" />
+      <div id="regMsg" class="hidden p-3 rounded-xl text-xs"></div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">So'rov yuborish</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('regMsg');
+      const res = await fetch('/api/register-hotel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hotel_name: document.getElementById('hotelName').value.trim(),
+          city: document.getElementById('city').value.trim(),
+          owner_name: document.getElementById('ownerName').value.trim(),
+          phone: document.getElementById('phone').value.trim()
+        })
+      });
+      const data = await res.json();
+      msg.classList.remove('hidden');
+      if (res.ok) {
+        msg.className = 'p-3 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-400';
+        msg.textContent = data.message;
+        e.target.reset();
+      } else {
+        msg.className = 'p-3 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-400';
+        msg.textContent = data.error;
+      }
+    });
+  </script>
+</body>
+</html>
